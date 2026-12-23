@@ -35,19 +35,7 @@ const weeks=[
 ['Discuss findings and limitations with the faculty guide.','Learn to validate project claims.'],
 ['Create charts from confirmed data.','Practise accurate data visualisation.'],
 ['Identify evidence-based recommendations from the survey and observations.','Develop practical recommendations.'],
-['Prepare the initial report draft and organise supporting evidence.','Improve technical writing.']]},
-{title:'Community feedback & documentation',summary:'Review the draft findings, collect any remaining community feedback and organise supporting records. Confirm that the evidence, photographs and recommendations accurately reflect the project activities.',rows:[
-['Check the completeness of household survey and field records.','Develop evidence review skills.'],
-['Seek feedback from interested residents about the awareness resources.','Practise community consultation.'],
-['Review and refine recommendations with the faculty guide.','Connect feedback to practical actions.'],
-['Organise the activity logs, photographs and relevant references.','Improve project documentation skills.'],
-['Revise the draft report using verified feedback and evidence.','Strengthen critical review and report writing.']]},
-{title:'Final review & presentation',summary:'Complete the project report, review the final documentation and prepare a clear presentation of verified outcomes, limitations and recommendations. Check the work with the faculty guide before submission.',rows:[
-['Review the complete report and the weekly activity logs.','Develop quality assurance skills.'],
-['Check the dates, survey figures, charts and references for accuracy.','Practise verifying project evidence.'],
-['Prepare a presentation of verified findings and recommendations.','Build presentation and summarisation skills.'],
-['Discuss the final report and presentation with the faculty guide.','Learn to incorporate constructive feedback.'],
-['Finalise the report and record the next steps for community awareness.','Complete the project review cycle.']]}
+['Prepare the initial report draft and organise supporting evidence.','Improve technical writing.']]}
 ];
 // Permanent project photos supplied by the owner, grouped by week.
 const publishedPhotos={
@@ -70,9 +58,13 @@ const publishedPhotos={
   4:[
     {src:'week-5-water-delivery.webp',name:'Water tanker delivery vehicle',date:'21 November 2026'},
     {src:'week-5-water-delivery-interview.webp',name:'Discussion near a water delivery vehicle',date:'21 November 2026'}
+  ],
+  5:[
+    {src:'week-6-awareness-poster.webp',name:'Community Service Project: Access to Safe Drinking Water poster',date:null}
   ]
 };
 const MAX_PHOTOS_PER_WEEK=2;
+function photoLimit(week){return week===5?1:MAX_PHOTOS_PER_WEEK;}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let activeWeek=0, renderId=0, photoURLs=[], fullURL=null;
 const projectStart=new Date('2026-06-01T00:00:00Z');
@@ -88,7 +80,7 @@ nav.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
 function route(){
  let hash=location.hash||'#home',report=hash.startsWith('#reports');
  $('#main-site').hidden=report;$('#reports-view').hidden=!report;
- if(report){const match=hash.match(/^#reports(?:-week-([1-8]))?$/); const idx=match?.[1]?Number(match[1])-1:0;renderWeek(idx);window.scrollTo({top:0,behavior:'instant'});}
+ if(report){const match=hash.match(/^#reports(?:-week-([1-6]))?$/);const idx=match?.[1]?Number(match[1])-1:0;if(!match)history.replaceState(null,'','#reports');renderWeek(idx);window.scrollTo({top:0,behavior:'instant'});}
  else if(hash==='#home'){window.scrollTo({top:0,behavior:'instant'});}
  else{const target=document.getElementById(hash.slice(1));if(target)requestAnimationFrame(()=>target.scrollIntoView({behavior:'auto'}));}
  $$('#nav a').forEach(a=>a.classList.toggle('active',!report&&a.getAttribute('href')===hash));
@@ -105,15 +97,16 @@ function renderWeek(index){
  photoURLs.forEach(URL.revokeObjectURL);photoURLs=[];
  [...tabs.children].forEach((tab,i)=>{tab.setAttribute('aria-selected',String(i===index));tab.tabIndex=i===index?0:-1;});
  panel.setAttribute('aria-labelledby','tab-'+index);
- panel.innerHTML='<h2>'+week.title+' (Week '+(index+1)+')</h2><p class="subtle">Week dates: '+weekDuration(index)+' · Activities: Monday to Friday</p><h3>Weekly report summary</h3><p>'+week.summary+'</p>'+(week.reference?'<p class="draft-note">'+week.reference+'</p>':'')+'<h3>Activity log details</h3><div class="table-wrap"><table class="activity-table"><thead><tr><th scope="col">Day &amp; date</th><th scope="col">Daily activity plan</th><th scope="col">Learning objective</th></tr></thead><tbody>'+week.rows.map((r,i)=>'<tr><td>'+dateFor(index,i)+'</td><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</tbody></table></div><div class="photo-heading"><h3>Project photos</h3><button class="button outline" type="button" id="add-photos">Add photos</button></div><p class="photo-help">'+(publishedPhotos[index]?.length?'Supporting photos supplied for this week. Where visible, the original capture dates are outside the scheduled project period. Select a photo to view it at full size. Each week contains at most two photos.':'Add up to two photos for this week; they are stored on this browser and can be viewed at full size.')+'</p><div class="photo-grid" id="photo-grid"></div><input type="file" accept="image/*" multiple class="photo-picker" id="photo-picker" aria-label="Choose project photos"><p class="photo-status" id="photo-status" role="status"></p>';
+ panel.innerHTML='<h2>'+week.title+' (Week '+(index+1)+')</h2><p class="subtle">Week dates: '+weekDuration(index)+' · Activities: Monday to Friday</p><h3>Weekly report summary</h3><p>'+week.summary+'</p>'+(week.reference?'<p class="draft-note">'+week.reference+'</p>':'')+'<h3>Activity log details</h3><div class="table-wrap"><table class="activity-table"><thead><tr><th scope="col">Day &amp; date</th><th scope="col">Daily activity plan</th><th scope="col">Learning objective</th></tr></thead><tbody>'+week.rows.map((r,i)=>'<tr><td>'+dateFor(index,i)+'</td><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</tbody></table></div><div class="photo-heading"><h3>Project photos</h3><button class="button outline" type="button" id="add-photos">Add photos</button></div><p class="photo-help">'+(index===5?'Awareness poster supplied for Week 6. Select it to view it at full size.':publishedPhotos[index]?.length?'Supporting photos supplied for this week. Where visible, the original capture dates are outside the scheduled project period. Select a photo to view it at full size. Each week contains at most two photos.':'Add up to two photos for this week; they are stored on this browser and can be viewed at full size.')+'</p><div class="photo-grid" id="photo-grid"></div><input type="file" accept="image/*" multiple class="photo-picker" id="photo-picker" aria-label="Choose project photos"><p class="photo-status" id="photo-status" role="status"></p>';
  const picker=$('#photo-picker');
+ if(index===5)$('#add-photos').hidden=true;
  $('#add-photos').addEventListener('click',()=>picker.click());
  picker.addEventListener('change',async()=>{
   const files=[...picker.files];picker.value='';if(!files.length)return;
   const status=$('#photo-status'), addButton=$('#add-photos');addButton.disabled=true;
   try{
     const local=await getPhotos(index);
-    let remaining=Math.max(0,MAX_PHOTOS_PER_WEEK-(publishedPhotos[index]?.length||0)-local.length),count=0;
+    let remaining=Math.max(0,photoLimit(index)-(publishedPhotos[index]?.length||0)-local.length),count=0;
     for(const file of files){
       if(!remaining)break;
       if(!file.type.startsWith('image/')||file.size>15*1024*1024)continue;
@@ -135,10 +128,11 @@ async function deletePhoto(id){const db=await dbPromise;return new Promise((res,
 async function renderPhotos(week,id){
  let photos=[];try{photos=await getPhotos(week)}catch(e){if(renderId===id)$('#photo-status').textContent='Browser storage is unavailable.'}
  if(id!==renderId)return;
- const grid=$('#photo-grid');grid.replaceChildren();photoURLs.forEach(URL.revokeObjectURL);photoURLs=[];
- const published=(publishedPhotos[week]||[]).slice(0,MAX_PHOTOS_PER_WEEK);
- const visibleLocal=photos.slice(0,Math.max(0,MAX_PHOTOS_PER_WEEK-published.length));
- $('#add-photos').disabled=published.length+visibleLocal.length>=MAX_PHOTOS_PER_WEEK;
+ const grid=$('#photo-grid');grid.classList.toggle('single-poster',week===5);grid.replaceChildren();photoURLs.forEach(URL.revokeObjectURL);photoURLs=[];
+ const limit=photoLimit(week);
+ const published=(publishedPhotos[week]||[]).slice(0,limit);
+ const visibleLocal=photos.slice(0,Math.max(0,limit-published.length));
+ $('#add-photos').disabled=published.length+visibleLocal.length>=limit;
  for(const photo of published){
   const figure=document.createElement('figure');figure.className='published-photo';
   const button=document.createElement('button');button.type='button';button.className='published-photo-button';button.setAttribute('aria-label','View '+photo.name);
@@ -158,7 +152,7 @@ async function renderPhotos(week,id){
   remove.addEventListener('click',async()=>{try{await deletePhoto(photo.id);await renderPhotos(week,id);if(renderId===id)$('#photo-status').textContent='Photo removed.';}catch(e){$('#photo-status').textContent='Unable to remove the photo.';}});
   card.append(image,remove);grid.append(card);
  }
- const slots=Math.max(0,MAX_PHOTOS_PER_WEEK-visibleLocal.length-published.length);
+ const slots=Math.max(0,limit-visibleLocal.length-published.length);
  for(let i=0;i<slots;i++){
   const card=document.createElement('div');card.className='photo-slot';const button=document.createElement('button');button.type='button';button.className='photo-label';button.innerHTML='<span class="plus" aria-hidden="true">+</span><p>Add project photo</p>';button.setAttribute('aria-label','Add project photo '+(visibleLocal.length+published.length+i+1));button.addEventListener('click',()=>$('#photo-picker').click());card.append(button);grid.append(card);
  }
